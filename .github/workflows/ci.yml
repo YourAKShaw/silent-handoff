@@ -30,3 +30,9 @@ jobs:
         run: npm run lint --if-present
       - name: Test
         run: npm test --if-present
+      - name: Demo smoke run
+        run: npm run demo -- --no-color
+      - name: Sample report is up to date
+        run: |
+          npm run report
+          git diff --exit-code -- docs/
