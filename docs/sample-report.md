@@ -5,7 +5,7 @@
 | | |
 | :--- | :--- |
 | Question | Did every lead from the web form reach the CRM exactly once? |
-| Scenario | First training dungeon: the silent handoff |
+| Scenario | Web form to CRM: ten synthetic leads |
 | Data as of | 20 Dec 2026, 10:00 UTC |
 | Allowed delay | 15 min |
 | Inputs | 10 form submissions, 9 CRM records |
