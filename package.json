@@ -1,0 +1,12 @@
+{
+  "name": "silent-handoff",
+  "version": "0.1.0",
+  "description": "Find leads that silently fail between a web form and a CRM: missing, duplicated, or still in flight.",
+  "license": "MIT",
+  "author": "Ayush Kumar Shaw",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
