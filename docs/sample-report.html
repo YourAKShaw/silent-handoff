@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead handoff check: sample report</title>
+<style>
+:root { --ink: #1b1f24; --muted: #57606a; --line: #d0d7de; --bg: #ffffff; --panel: #f6f8fa;
+  --clean: #1a7f37; --clean-bg: #dafbe1; --missing: #a40e26; --missing-bg: #ffebe9;
+  --duplicate: #7d4e00; --duplicate-bg: #fff8c5; --pending: #0a3069; --pending-bg: #ddf4ff;
+  --unexpected: #6639ba; --unexpected-bg: #fbefff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 28px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 22px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+p { margin: 6px 0; }
+.note { color: var(--muted); margin: 0 0 14px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0; padding: 12px 16px; background: var(--panel); border-radius: 8px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.result { margin: 16px 0 6px; padding: 12px 16px; border-radius: 8px; font-weight: 600; }
+.result.pass { background: var(--clean-bg); color: var(--clean); }
+.result.fail { background: var(--missing-bg); color: var(--missing); }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+caption { text-align: left; color: var(--muted); padding-bottom: 4px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; }
+td.num, th.num { text-align: right; }
+.badge { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.badge.clean { color: var(--clean); background: var(--clean-bg); }
+.badge.missing { color: var(--missing); background: var(--missing-bg); }
+.badge.duplicate { color: var(--duplicate); background: var(--duplicate-bg); }
+.badge.pending { color: var(--pending); background: var(--pending-bg); }
+.badge.unexpected { color: var(--unexpected); background: var(--unexpected-bg); }
+.badge.none { color: var(--muted); background: var(--panel); }
+.mismatch { color: var(--missing); font-weight: 700; }
+ul, ol { margin: 6px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+footer { margin-top: 18px; color: var(--muted); font-size: 12px; }
+@page { size: A4; margin: 12mm; }
+@media print { main { padding: 0; max-width: none; } body { font-size: 11.5px; } h2 { margin-top: 12px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Lead handoff check: sample report</h1>
+<p class="note"><strong>Synthetic demonstration data.</strong> No real lead, client or patient data is used.</p>
+<dl class="facts">
+<dt>Question</dt><dd>Did every lead from the web form reach the CRM exactly once?</dd>
+<dt>Scenario</dt><dd>First training dungeon: the silent handoff</dd>
+<dt>Data as of</dt><dd>20 Dec 2026, 10:00 UTC</dd>
+<dt>Allowed delay</dt><dd>15 min</dd>
+<dt>Inputs</dt><dd>10 form submissions, 9 CRM records</dd>
+<dt>Tool</dt><dd>silent-handoff 0.1.0</dd>
+</dl>
+<p class="result pass" role="status">PASS. The check found every planted failure, and shuffling changed nothing.</p>
+<p>2 of 10 leads failed silently (1 missing, 1 duplicated). 1 still in flight.</p>
+<table>
+<caption>Verdicts</caption>
+<thead><tr><th scope="col">Verdict</th><th scope="col">Leads</th><th scope="col" class="num">Count</th></tr></thead>
+<tbody>
+<tr><td><span class="badge missing">Missing</span></td><td>07</td><td class="num">1</td></tr>
+<tr><td><span class="badge duplicate">Duplicate</span></td><td>04</td><td class="num">1</td></tr>
+<tr><td><span class="badge unexpected">Unexpected</span></td><td>none</td><td class="num">0</td></tr>
+<tr><td><span class="badge pending">Pending</span></td><td>09</td><td class="num">1</td></tr>
+<tr><td><span class="badge clean">Clean</span></td><td>01, 02, 03, 05, 06, 08, 10</td><td class="num">7</td></tr>
+</tbody>
+</table>
+<h2>Expected vs observed</h2>
+<table>
+<caption>One row per lead ID, from run 1</caption>
+<thead><tr><th scope="col">Lead</th><th scope="col">Expected</th><th scope="col">Observed</th><th scope="col">Match</th><th scope="col">Evidence</th></tr></thead>
+<tbody>
+<tr><th scope="row">01</th><td><span class="badge clean">Clean</span></td><td><span class="badge clean">Clean</span></td><td>yes</td><td>In the CRM once</td></tr>
+<tr><th scope="row">02</th><td><span class="badge clean">Clean</span></td><td><span class="badge clean">Clean</span></td><td>yes</td><td>In the CRM once</td></tr>
+<tr><th scope="row">03</th><td><span class="badge clean">Clean</span></td><td><span class="badge clean">Clean</span></td><td>yes</td><td>In the CRM once</td></tr>
+<tr><th scope="row">04</th><td><span class="badge duplicate">Duplicate</span></td><td><span class="badge duplicate">Duplicate</span></td><td>yes</td><td>In the CRM 2 times</td></tr>
+<tr><th scope="row">05</th><td><span class="badge clean">Clean</span></td><td><span class="badge clean">Clean</span></td><td>yes</td><td>In the CRM once</td></tr>
+<tr><th scope="row">06</th><td><span class="badge clean">Clean</span></td><td><span class="badge clean">Clean</span></td><td>yes</td><td>In the CRM once</td></tr>
+<tr><th scope="row">07</th><td><span class="badge missing">Missing</span></td><td><span class="badge missing">Missing</span></td><td>yes</td><td>Not in the CRM after 50 min (window 15 min)</td></tr>
+<tr><th scope="row">08</th><td><span class="badge clean">Clean</span></td><td><span class="badge clean">Clean</span></td><td>yes</td><td>In the CRM once</td></tr>
+<tr><th scope="row">09</th><td><span class="badge pending">Pending</span></td><td><span class="badge pending">Pending</span></td><td>yes</td><td>Not in the CRM yet, 6 min in (window 15 min)</td></tr>
+<tr><th scope="row">10</th><td><span class="badge clean">Clean</span></td><td><span class="badge clean">Clean</span></td><td>yes</td><td>In the CRM once</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Run 1, inputs as exported: 10 of 10 leads match.</li>
+<li>Run 2, both inputs shuffled with seed 163: 10 of 10 leads match.</li>
+<li>Order independence: every lead got the same verdict in both runs.</li>
+</ul>
+<h2>What each verdict means for your business</h2>
+<ul>
+<li><strong>Missing (07).</strong> Someone filled in your form, but their details never reached your CRM. Nobody will call them back, and nobody will know they asked.</li>
+<li><strong>Duplicate (04).</strong> The same lead was written twice, usually by a retry. Two people may call the same prospect, and lead counts and ad reports are inflated.</li>
+<li><strong>Pending (09).</strong> Still inside the normal delay. Not a problem yet: check again after the window closes. If it still has not arrived, it is missing.</li>
+<li><strong>Clean (01, 02, 03, 05, 06, 08, 10).</strong> Arrived once, as it should. Nothing to do.</li>
+</ul>
+<h2>How the check works</h2>
+<ol>
+<li>Take a read-only export of form submissions and of CRM records for the same period.</li>
+<li>Count CRM records for each lead ID. Two or more is a duplicate, one is clean. None is pending while the lead is inside the allowed delay, and missing after it. A CRM record with no submission is unexpected.</li>
+<li>Shuffle both exports and check again. A correct check gives every lead the same verdict.</li>
+</ol>
+<h2>Limits</h2>
+<ul>
+<li>Leads are matched on exact IDs. If the ID changes between systems, map it first.</li>
+<li>This is one snapshot. Pending leads need a second look after the window closes.</li>
+<li>This sample uses made-up data. A real review uses your own exports, with read-only access you approve.</li>
+</ul>
+<footer>Generated by silent-handoff 0.1.0 from the bundled synthetic scenario.</footer>
+</main>
+</body>
+</html>
