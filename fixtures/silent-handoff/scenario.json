@@ -1,0 +1,14 @@
+{
+  "name": "First training dungeon: the silent handoff",
+  "source": "source.json",
+  "destination": "destination.json",
+  "asOf": "2026-12-20T10:00:00Z",
+  "allowedDelay": "15m",
+  "expected": {
+    "missing": ["07"],
+    "duplicate": ["04"],
+    "pending": ["09"],
+    "clean": ["01", "02", "03", "05", "06", "08", "10"],
+    "unexpected": []
+  }
+}

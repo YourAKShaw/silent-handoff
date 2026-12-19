@@ -1,0 +1,15 @@
+{
+  "description": "Synthetic web-form submissions. Made-up lead IDs only; no names, contacts or real data.",
+  "records": [
+    { "id": "01", "submittedAt": "2026-12-20T08:05:00Z" },
+    { "id": "02", "submittedAt": "2026-12-20T08:12:00Z" },
+    { "id": "03", "submittedAt": "2026-12-20T08:20:00Z" },
+    { "id": "04", "submittedAt": "2026-12-20T08:31:00Z" },
+    { "id": "05", "submittedAt": "2026-12-20T08:47:00Z" },
+    { "id": "06", "submittedAt": "2026-12-20T09:02:00Z" },
+    { "id": "07", "submittedAt": "2026-12-20T09:10:00Z" },
+    { "id": "08", "submittedAt": "2026-12-20T09:24:00Z" },
+    { "id": "09", "submittedAt": "2026-12-20T09:54:00Z" },
+    { "id": "10", "submittedAt": "2026-12-20T09:38:00Z" }
+  ]
+}
