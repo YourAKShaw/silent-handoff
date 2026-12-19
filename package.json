@@ -10,6 +10,10 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "demo": "node src/cli.ts demo",
+    "demo:video": "node src/cli.ts demo --seed 163 --pace 120 --color",
+    "reconcile": "node src/cli.ts reconcile",
+    "report": "node src/cli.ts report --out-dir docs",
     "typecheck": "tsc",
     "lint": "npm run typecheck",
     "test": "node --test \"test/**/*.test.ts\"",
