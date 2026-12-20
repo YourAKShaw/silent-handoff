@@ -1,0 +1,14 @@
+{
+  "description": "Synthetic CRM records for the same leads. 04 was written twice by a retry, 07 never arrived, 09 is still in flight.",
+  "records": [
+    { "id": "01", "receivedAt": "2026-12-20T08:05:04Z" },
+    { "id": "02", "receivedAt": "2026-12-20T08:12:03Z" },
+    { "id": "03", "receivedAt": "2026-12-20T08:20:05Z" },
+    { "id": "04", "receivedAt": "2026-12-20T08:31:06Z" },
+    { "id": "04", "receivedAt": "2026-12-20T08:33:06Z" },
+    { "id": "05", "receivedAt": "2026-12-20T08:47:04Z" },
+    { "id": "06", "receivedAt": "2026-12-20T09:02:03Z" },
+    { "id": "08", "receivedAt": "2026-12-20T09:24:05Z" },
+    { "id": "10", "receivedAt": "2026-12-20T09:38:04Z" }
+  ]
+}
