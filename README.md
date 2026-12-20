@@ -18,6 +18,7 @@ You need Node.js 22.18 or newer. Nothing else: the tool has zero runtime depende
 
 ```sh
 node --version          # v22.18.0 or newer (nvm install 22 if not)
+git clone https://github.com/YourAKShaw/silent-handoff.git
 cd silent-handoff
 npm run demo
 ```
@@ -120,6 +121,7 @@ Design decisions are recorded in [docs/adr](docs/adr). The recording plan for a 
 ```sh
 npm ci            # installs TypeScript and Node types, used only for typechecking
 npm run check     # typecheck + tests
+npm run demo      # the same smoke run CI does
 ```
 
 The code is TypeScript that Node runs directly through [type stripping](https://nodejs.org/api/typescript.html), so there is no build step. Read [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commit messages and reviews.
