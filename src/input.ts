@@ -33,12 +33,12 @@ export class InputError extends Error {
   }
 }
 
-/** Parse "15m", "90s", "2h", "500ms" or "1d" into milliseconds. */
-export function parseDuration(text: string): number {
+/** Parse "15m", "90s", "2h", "500ms" or "1d" into milliseconds. `where` names the field in errors. */
+export function parseDuration(text: string, where = "delay"): number {
   const match = DURATION.exec(text.trim());
-  if (!match) throw new InputError([`delay "${text}" must look like 15m, 90s, 2h, 500ms or 1d`]);
+  if (!match) throw new InputError([`${where}: "${text}" must look like 15m, 90s, 2h, 500ms or 1d`]);
   const ms = Number(match[1]) * UNIT_MS[match[2] as keyof typeof UNIT_MS];
-  if (ms > MAX_DELAY_MS) throw new InputError([`delay "${text}" is longer than the 30-day limit`]);
+  if (ms > MAX_DELAY_MS) throw new InputError([`${where}: "${text}" is longer than the 30-day limit`]);
   return ms;
 }
 
@@ -265,7 +265,7 @@ export async function loadScenario(scenarioPath: string): Promise<Scenario> {
     destination: parseDestinationRecords(await readJsonFile(destinationPath), destinationPath),
     asOfMs: parseTimestamp(asOf as string, `${label}: asOf`),
     asOf: asOf as string,
-    allowedDelayMs: parseDuration(allowedDelay as string),
+    allowedDelayMs: parseDuration(allowedDelay as string, `${label}: allowedDelay`),
     allowedDelay: allowedDelay as string,
     ...(expected === undefined ? {} : { expected: parseExpected(expected, label) }),
   };

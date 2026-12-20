@@ -125,7 +125,7 @@ async function scenarioFromFlags(values: Record<string, string | boolean | undef
     asOf,
     asOfMs: parseTimestamp(asOf, "--as-of"),
     allowedDelay: window,
-    allowedDelayMs: parseDuration(window),
+    allowedDelayMs: parseDuration(window, "--window"),
   };
 }
 

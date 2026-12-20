@@ -81,6 +81,13 @@ describe("cli reconcile", () => {
     assert.equal(code, EXIT.pass);
   });
 
+  it("names --window when the delay is malformed", async () => {
+    const io = capture();
+    const code = await main(["reconcile", "--source", join(FIXTURE_DIR, "source.json"), "--destination", join(FIXTURE_DIR, "destination.json"), "--as-of", "2026-12-20T10:00:00Z", "--window", "soon"], io);
+    assert.equal(code, EXIT.usage);
+    assert.match(io.stderr.join("\n"), /--window: "soon" must look like 15m/);
+  });
+
   it("names the missing flags", async () => {
     const io = capture();
     assert.equal(await main(["reconcile", "--source", "x.json"], io), EXIT.usage);

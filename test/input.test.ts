@@ -150,6 +150,9 @@ describe("loadScenario", () => {
     await assert.rejects(loadScenario(scenario), (error: unknown) => error instanceof InputError && error.message.includes(`${join(dir, "form.json")}: records[0].submittedAt`));
     await writeFile(scenario, "{}");
     await assert.rejects(loadScenario(scenario), (error: unknown) => error instanceof InputError && error.problems.every((p) => p.startsWith(`${scenario}: `)));
+    await writeFile(join(dir, "form.json"), "[]");
+    await writeFile(scenario, JSON.stringify({ source: "form.json", destination: "crm.json", asOf: "2026-12-20T10:00:00Z", allowedDelay: "soon" }));
+    await assert.rejects(loadScenario(scenario), (error: unknown) => error instanceof InputError && error.message.startsWith(`${scenario}: allowedDelay: "soon"`));
   });
 
   it("rejects scenario text that could rewrite the terminal", async () => {
