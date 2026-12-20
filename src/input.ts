@@ -5,7 +5,7 @@
  * the field, so an operator can fix the export instead of guessing.
  */
 
-import { readFile, stat } from "node:fs/promises";
+import { open } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
 import { VERDICTS, type DestinationRecord, type SourceRecord, type Verdict } from "./reconcile.ts";
@@ -116,16 +116,43 @@ export function parseDestinationRecords(document: unknown, label = "destination"
   return out;
 }
 
-/** Read a JSON file with a size limit, reporting parse errors with the path. */
-export async function readJsonFile(path: string): Promise<unknown> {
-  let size: number;
+/**
+ * Read a file through one open handle: it must be a regular file, and no
+ * more than its checked size (itself capped at MAX_FILE_BYTES) is read,
+ * whatever happens to the file meanwhile.
+ */
+async function readBounded(path: string): Promise<string> {
+  let handle;
   try {
-    size = (await stat(path)).size;
+    handle = await open(path, "r");
   } catch {
     throw new InputError([`${path}: file not found or not readable`]);
   }
-  if (size > MAX_FILE_BYTES) throw new InputError([`${path}: ${size} bytes exceeds the ${MAX_FILE_BYTES}-byte limit`]);
-  const text = await readFile(path, "utf8");
+  try {
+    const info = await handle.stat();
+    if (!info.isFile()) throw new InputError([`${path}: not a regular file`]);
+    if (info.size > MAX_FILE_BYTES) throw new InputError([`${path}: ${info.size} bytes exceeds the ${MAX_FILE_BYTES}-byte limit`]);
+    // One byte of headroom detects a file that grew after the size check.
+    const buffer = Buffer.alloc(info.size + 1);
+    let length = 0;
+    for (;;) {
+      const { bytesRead } = await handle.read(buffer, length, buffer.length - length, length);
+      if (bytesRead === 0) break;
+      length += bytesRead;
+      if (length > info.size) throw new InputError([`${path}: changed while being read; try again`]);
+    }
+    return buffer.toString("utf8", 0, length);
+  } catch (error) {
+    if (error instanceof InputError) throw error;
+    throw new InputError([`${path}: could not be read`]);
+  } finally {
+    await handle.close();
+  }
+}
+
+/** Read and parse a JSON file, reporting parse errors with the path. */
+export async function readJsonFile(path: string): Promise<unknown> {
+  const text = await readBounded(path);
   try {
     return JSON.parse(text) as unknown;
   } catch (error) {

@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   InputError,
   loadScenario,
+  MAX_FILE_BYTES,
   parseDestinationRecords,
   parseDuration,
   parseSourceRecords,
@@ -94,6 +95,18 @@ describe("readJsonFile", () => {
     await writeFile(bad, "{ not json");
     await assert.rejects(readJsonFile(bad), (error: unknown) => error instanceof InputError && error.message.includes("bad.json"));
     await assert.rejects(readJsonFile(join(dir, "absent.json")), /not found/);
+  });
+
+  it("rejects a directory as a usage error instead of crashing", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "silent-handoff-"));
+    await assert.rejects(readJsonFile(dir), (error: unknown) => error instanceof InputError && error.message.includes("not a regular file"));
+  });
+
+  it("refuses files over the size limit before parsing", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "silent-handoff-"));
+    const big = join(dir, "big.json");
+    await writeFile(big, Buffer.alloc(MAX_FILE_BYTES + 1, 0x20));
+    await assert.rejects(readJsonFile(big), /exceeds the/);
   });
 });
 
