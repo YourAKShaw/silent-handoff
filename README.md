@@ -72,14 +72,15 @@ npm run reconcile -- \
   --window 15m
 ```
 
-Add `--json` for machine-readable output. To pin expected verdicts, write a scenario file like [`fixtures/silent-handoff/scenario.json`](fixtures/silent-handoff/scenario.json) and pass `--scenario <file>`.
+Add `--json` for machine-readable output. To pin expected verdicts, write a scenario file like [`fixtures/silent-handoff/scenario.json`](fixtures/silent-handoff/scenario.json) and pass `--scenario <file>`. A scenario's source and destination files must sit inside the scenario's own folder, so a scenario from someone else cannot point the tool at other files on your machine.
 
 Input rules, all enforced with a message that names the file, record and field:
 
 - IDs are 1 to 64 characters of letters, digits, `.`, `_`, `:` or `-`.
 - Times are ISO-8601 **with a zone** (`Z` or `+05:30`). A time without a zone would depend on the machine's clock, so it is rejected.
 - Each source ID appears once. A repeated form submission is an input error, not something to guess about.
-- Unknown fields are dropped and never printed, so names, emails and phone numbers in an export do not leak into the output.
+- Unknown fields are dropped and never printed, so names, emails and phone numbers in an export do not leak into the output. Invalid JSON is reported by file name only, never with the offending text.
+- Dates must exist: `2026-02-30` is rejected rather than rolled over to March.
 - Files are capped at 10 MB and 100,000 records.
 
 ## How the check works
