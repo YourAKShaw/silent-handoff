@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { EXIT, main, type Io } from "../src/cli.ts";
+import { shellQuote } from "../src/render/terminal.ts";
 
 const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 const FIXTURE_DIR = fileURLToPath(new URL("../fixtures/silent-handoff/", import.meta.url));
@@ -25,6 +26,13 @@ describe("cli demo", () => {
     assert.match(text, /both inputs shuffled \(seed 7\)/);
     assert.match(text, /--seed 7/);
     assert.equal(text.includes("\u001b["), false);
+  });
+
+  it("prints a replay command that includes a custom scenario", async () => {
+    const io = capture();
+    const scenario = join(FIXTURE_DIR, "scenario.json");
+    assert.equal(await main(["demo", "--scenario", scenario, "--seed", "9"], io), EXIT.pass);
+    assert.ok(io.stdout.join("\n").includes(`--scenario ${shellQuote(scenario)} --seed 9`));
   });
 
   it("picks a random seed when none is given", async () => {

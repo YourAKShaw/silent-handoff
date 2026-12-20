@@ -35,7 +35,7 @@ export const DEFAULT_SCENARIO = fileURLToPath(new URL("../fixtures/silent-handof
 const HELP = `silent-handoff: find leads that silently fail between a web form and a CRM.
 
 Usage
-  node src/cli.ts demo [--seed <n>] [--pace <ms>] [--color | --no-color]
+  node src/cli.ts demo [--scenario <file>] [--seed <n>] [--pace <ms>] [--color | --no-color]
       Run the synthetic scenario twice (as exported, then with both inputs
       shuffled) and show expected vs observed. A random seed is used unless
       you pass one; the output prints it so any run can be replayed.
@@ -106,7 +106,7 @@ async function demo(args: string[], io: Io): Promise<number> {
   const scenario = await loadScenario(values.scenario ?? DEFAULT_SCENARIO);
   const outcome = runDemo(scenario, seedFrom(values.seed));
   const p = painter(shouldColor(colorFlag(values), io.env, io.isTty));
-  await print(io, renderDemo(outcome, p), pace);
+  await print(io, renderDemo(outcome, p, values.scenario), pace);
   return outcome.pass ? EXIT.pass : EXIT.fail;
 }
 

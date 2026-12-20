@@ -174,7 +174,18 @@ export function summarySentence(result: ReconcileResult): string {
   return parts.join(" ");
 }
 
-export function renderDemo(outcome: DemoOutcome, p: Painter): string[] {
+/** Quote a value for a POSIX shell command line. */
+export function shellQuote(value: string): string {
+  return /^[A-Za-z0-9_./:@%+=-]+$/.test(value) ? value : `'${value.replace(/'/g, "'\\''")}'`;
+}
+
+/** The command that replays this exact demo run, including a custom scenario. */
+export function replayCommand(seed: number, scenarioArg?: string): string {
+  const scenario = scenarioArg === undefined ? "" : ` --scenario ${shellQuote(scenarioArg)}`;
+  return `npm run demo --${scenario} --seed ${seed}`;
+}
+
+export function renderDemo(outcome: DemoOutcome, p: Painter, scenarioArg?: string): string[] {
   const { scenario, runs } = outcome;
   const [first, second] = runs;
   const inner = WIDTH - 2;
@@ -206,7 +217,7 @@ export function renderDemo(outcome: DemoOutcome, p: Painter): string[] {
     ...renderMeanings(p, first.result),
     "",
     `  ${p.paint(outcome.pass ? " PASS " : " FAIL ", "bold", "inverse", outcome.pass ? "green" : "red")}  ${summarySentence(first.result)}`,
-    p.paint(`  Replay this exact shuffle: npm run demo -- --seed ${outcome.seed}`, "dim"),
+    p.paint(`  Replay this exact shuffle: ${replayCommand(outcome.seed, scenarioArg)}`, "dim"),
   );
   return lines;
 }

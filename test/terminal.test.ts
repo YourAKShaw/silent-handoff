@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { runDemo } from "../src/demo.ts";
 import { loadScenario } from "../src/input.ts";
 import { reconcile } from "../src/reconcile.ts";
-import { painter, renderDemo, shouldColor, summarySentence } from "../src/render/terminal.ts";
+import { painter, renderDemo, replayCommand, shellQuote, shouldColor, summarySentence } from "../src/render/terminal.ts";
 
 const FIXTURE = fileURLToPath(new URL("../fixtures/silent-handoff/scenario.json", import.meta.url));
 const ESC = "\u001b[";
@@ -51,6 +51,18 @@ describe("renderDemo", () => {
   it("keeps lines within a recordable width", async () => {
     const lines = renderDemo(runDemo(await loadScenario(FIXTURE), 163), painter(false));
     for (const line of lines) assert.ok([...line].length <= 100, `too wide: ${line}`);
+  });
+});
+
+describe("replayCommand", () => {
+  it("replays the bundled scenario with just the seed", () => {
+    assert.equal(replayCommand(7), "npm run demo -- --seed 7");
+  });
+
+  it("carries a custom scenario, quoted for the shell", () => {
+    assert.equal(replayCommand(7, "fixtures/custom.json"), "npm run demo -- --scenario fixtures/custom.json --seed 7");
+    assert.equal(replayCommand(7, "my files/it's.json"), "npm run demo -- --scenario 'my files/it'\\''s.json' --seed 7");
+    assert.equal(shellQuote("$(rm -rf ~)"), "'$(rm -rf ~)'");
   });
 });
 
