@@ -17,6 +17,8 @@ describe("shouldColor", () => {
     assert.equal(shouldColor(undefined, { NO_COLOR: "1" }, true), false);
     assert.equal(shouldColor(undefined, { FORCE_COLOR: "1" }, false), true);
     assert.equal(shouldColor(undefined, { FORCE_COLOR: "0" }, false), false);
+    assert.equal(shouldColor(undefined, { FORCE_COLOR: "0" }, true), false);
+    assert.equal(shouldColor(undefined, { FORCE_COLOR: "" }, false), true);
     assert.equal(shouldColor(undefined, {}, true), true);
     assert.equal(shouldColor(undefined, {}, false), false);
   });

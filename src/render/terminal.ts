@@ -40,7 +40,9 @@ export function painter(enabled: boolean): Painter {
 export function shouldColor(flag: boolean | undefined, env: NodeJS.ProcessEnv, isTty: boolean): boolean {
   if (flag !== undefined) return flag;
   if (env["NO_COLOR"] !== undefined && env["NO_COLOR"] !== "") return false;
-  if (env["FORCE_COLOR"] !== undefined && env["FORCE_COLOR"] !== "0") return true;
+  const force = env["FORCE_COLOR"];
+  if (force === "0" || force === "false") return false;
+  if (force !== undefined) return true;
   return isTty;
 }
 
