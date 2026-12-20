@@ -86,7 +86,7 @@ describe("cli reconcile", () => {
     const io = capture();
     const code = await main(["reconcile", "--source", join(dir, "s.json"), "--destination", join(dir, "d.json"), "--as-of", "2026-12-20T10:00:00Z", "--window", "15m"], io);
     assert.equal(code, EXIT.usage);
-    assert.match(io.stderr.join("\n"), /source\.records\[0\]\.submittedAt/);
+    assert.match(io.stderr.join("\n"), /s\.json: records\[0\]\.submittedAt/);
   });
 });
 

@@ -138,6 +138,17 @@ describe("loadScenario", () => {
     assert.equal(scenario.expected?.size, 10);
   });
 
+  it("names the scenario and data files in every problem", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "silent-handoff-"));
+    await writeFile(join(dir, "form.json"), JSON.stringify([{ id: "01", submittedAt: "noon" }]));
+    await writeFile(join(dir, "crm.json"), "[]");
+    const scenario = join(dir, "scenario.json");
+    await writeFile(scenario, JSON.stringify({ source: "form.json", destination: "crm.json", asOf: "2026-12-20T10:00:00Z", allowedDelay: "15m" }));
+    await assert.rejects(loadScenario(scenario), (error: unknown) => error instanceof InputError && error.message.includes(`${join(dir, "form.json")}: records[0].submittedAt`));
+    await writeFile(scenario, "{}");
+    await assert.rejects(loadScenario(scenario), (error: unknown) => error instanceof InputError && error.problems.every((p) => p.startsWith(`${scenario}: `)));
+  });
+
   it("rejects an ID listed under two expected verdicts", async () => {
     const dir = await mkdtemp(join(tmpdir(), "silent-handoff-"));
     await writeFile(join(dir, "s.json"), "[]");

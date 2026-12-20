@@ -95,7 +95,7 @@ export function parseSourceRecords(document: unknown, label = "source"): SourceR
   const problems: string[] = [];
   const out: SourceRecord[] = [];
   recordsOf(document, label).forEach((raw, i) => {
-    const where = `${label}.records[${i}]`;
+    const where = `${label}: records[${i}]`;
     if (!isObject(raw)) {
       problems.push(`${where}: must be an object`);
       return;
@@ -112,7 +112,7 @@ export function parseDestinationRecords(document: unknown, label = "destination"
   const problems: string[] = [];
   const out: DestinationRecord[] = [];
   recordsOf(document, label).forEach((raw, i) => {
-    const where = `${label}.records[${i}]`;
+    const where = `${label}: records[${i}]`;
     if (!isObject(raw)) {
       problems.push(`${where}: must be an object`);
       return;
@@ -186,21 +186,21 @@ export interface Scenario {
 }
 
 function parseExpected(raw: unknown, label: string): Map<string, Verdict> {
-  if (!isObject(raw)) throw new InputError([`${label}.expected: must map each verdict to a list of IDs`]);
+  if (!isObject(raw)) throw new InputError([`${label}: expected: must map each verdict to a list of IDs`]);
   const expected = new Map<string, Verdict>();
   const problems: string[] = [];
   for (const [key, ids] of Object.entries(raw)) {
     if (!(VERDICTS as readonly string[]).includes(key)) {
-      problems.push(`${label}.expected.${key}: unknown verdict (use ${VERDICTS.join(", ")})`);
+      problems.push(`${label}: expected.${key}: unknown verdict (use ${VERDICTS.join(", ")})`);
       continue;
     }
     if (!Array.isArray(ids)) {
-      problems.push(`${label}.expected.${key}: must be a list of IDs`);
+      problems.push(`${label}: expected.${key}: must be a list of IDs`);
       continue;
     }
     for (const id of ids) {
-      if (typeof id !== "string") problems.push(`${label}.expected.${key}: IDs must be strings`);
-      else if (expected.has(id)) problems.push(`${label}.expected: ID ${id} is listed under two verdicts`);
+      if (typeof id !== "string") problems.push(`${label}: expected.${key}: IDs must be strings`);
+      else if (expected.has(id)) problems.push(`${label}: expected: ID ${id} is listed under two verdicts`);
       else expected.set(id, key as Verdict);
     }
   }
@@ -214,14 +214,14 @@ function parseExpected(raw: unknown, label: string): Map<string, Verdict> {
  */
 export async function loadScenario(scenarioPath: string): Promise<Scenario> {
   const raw = await readJsonFile(scenarioPath);
-  const label = "scenario";
+  const label = scenarioPath;
   if (!isObject(raw)) throw new InputError([`${scenarioPath}: must be a JSON object`]);
   const { name, source, destination, asOf, allowedDelay, expected } = raw;
   const problems: string[] = [];
-  if (typeof source !== "string") problems.push(`${label}.source: path to the source file is required`);
-  if (typeof destination !== "string") problems.push(`${label}.destination: path to the destination file is required`);
-  if (typeof asOf !== "string") problems.push(`${label}.asOf: ISO-8601 time is required`);
-  if (typeof allowedDelay !== "string") problems.push(`${label}.allowedDelay: a delay like "15m" is required`);
+  if (typeof source !== "string") problems.push(`${label}: source: path to the source file is required`);
+  if (typeof destination !== "string") problems.push(`${label}: destination: path to the destination file is required`);
+  if (typeof asOf !== "string") problems.push(`${label}: asOf: ISO-8601 time is required`);
+  if (typeof allowedDelay !== "string") problems.push(`${label}: allowedDelay: a delay like "15m" is required`);
   if (problems.length > 0) throw new InputError(problems);
 
   const base = dirname(resolve(scenarioPath));
@@ -229,9 +229,9 @@ export async function loadScenario(scenarioPath: string): Promise<Scenario> {
   const destinationPath = resolve(base, destination as string);
   const scenario: Scenario = {
     name: typeof name === "string" ? name : scenarioPath,
-    source: parseSourceRecords(await readJsonFile(sourcePath)),
-    destination: parseDestinationRecords(await readJsonFile(destinationPath)),
-    asOfMs: parseTimestamp(asOf as string, `${label}.asOf`),
+    source: parseSourceRecords(await readJsonFile(sourcePath), sourcePath),
+    destination: parseDestinationRecords(await readJsonFile(destinationPath), destinationPath),
+    asOfMs: parseTimestamp(asOf as string, `${label}: asOf`),
     asOf: asOf as string,
     allowedDelayMs: parseDuration(allowedDelay as string),
     allowedDelay: allowedDelay as string,

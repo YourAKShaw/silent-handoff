@@ -120,8 +120,8 @@ async function scenarioFromFlags(values: Record<string, string | boolean | undef
   const window = values["window"] as string;
   return {
     name: "Your exports",
-    source: parseSourceRecords(await readJsonFile(values["source"] as string), "source"),
-    destination: parseDestinationRecords(await readJsonFile(values["destination"] as string), "destination"),
+    source: parseSourceRecords(await readJsonFile(values["source"] as string), values["source"] as string),
+    destination: parseDestinationRecords(await readJsonFile(values["destination"] as string), values["destination"] as string),
     asOf,
     asOfMs: parseTimestamp(asOf, "--as-of"),
     allowedDelay: window,
