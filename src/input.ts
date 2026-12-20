@@ -15,6 +15,9 @@ export const MAX_RECORDS = 100_000;
 export const MAX_DELAY_MS = 30 * 24 * 60 * 60 * 1000;
 
 const ID_PATTERN = /^[A-Za-z0-9._:-]{1,64}$/;
+// Printable text only: no control characters and no bidirectional overrides,
+// so a scenario name cannot rewrite what the terminal shows.
+const SAFE_TEXT = /^[^\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]{1,120}$/;
 // Calendar date, time, optional fraction, and an explicit zone (Z or ±hh:mm).
 const ISO_WITH_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/;
 const DURATION = /^(\d{1,9})(ms|s|m|h|d)$/;
@@ -199,7 +202,7 @@ function parseExpected(raw: unknown, label: string): Map<string, Verdict> {
       continue;
     }
     for (const id of ids) {
-      if (typeof id !== "string") problems.push(`${label}: expected.${key}: IDs must be strings`);
+      if (typeof id !== "string" || !ID_PATTERN.test(id)) problems.push(`${label}: expected.${key}: IDs must be 1-64 characters of letters, digits, ".", "_", ":" or "-"`);
       else if (expected.has(id)) problems.push(`${label}: expected: ID ${id} is listed under two verdicts`);
       else expected.set(id, key as Verdict);
     }
@@ -222,6 +225,9 @@ export async function loadScenario(scenarioPath: string): Promise<Scenario> {
   if (typeof destination !== "string") problems.push(`${label}: destination: path to the destination file is required`);
   if (typeof asOf !== "string") problems.push(`${label}: asOf: ISO-8601 time is required`);
   if (typeof allowedDelay !== "string") problems.push(`${label}: allowedDelay: a delay like "15m" is required`);
+  if (name !== undefined && (typeof name !== "string" || !SAFE_TEXT.test(name))) {
+    problems.push(`${label}: name: must be 1-120 printable characters, with no control characters`);
+  }
   if (problems.length > 0) throw new InputError(problems);
 
   const base = dirname(resolve(scenarioPath));

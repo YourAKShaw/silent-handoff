@@ -149,6 +149,20 @@ describe("loadScenario", () => {
     await assert.rejects(loadScenario(scenario), (error: unknown) => error instanceof InputError && error.problems.every((p) => p.startsWith(`${scenario}: `)));
   });
 
+  it("rejects scenario text that could rewrite the terminal", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "silent-handoff-"));
+    await writeFile(join(dir, "s.json"), "[]");
+    await writeFile(join(dir, "d.json"), "[]");
+    const scenario = join(dir, "scenario.json");
+    const base = { source: "s.json", destination: "d.json", asOf: "2026-12-20T10:00:00Z", allowedDelay: "15m" };
+    await writeFile(scenario, JSON.stringify({ ...base, name: "PASS\u001b[2K\rFAKE" }));
+    await assert.rejects(loadScenario(scenario), /name: must be 1-120 printable characters/);
+    await writeFile(scenario, JSON.stringify({ ...base, name: "ok\u202eevil" }));
+    await assert.rejects(loadScenario(scenario), /name: must be/);
+    await writeFile(scenario, JSON.stringify({ ...base, expected: { clean: ["01\u001b[31m"] } }));
+    await assert.rejects(loadScenario(scenario), (error: unknown) => error instanceof InputError && /expected\.clean: IDs must be/.test(error.message) && !error.message.includes("\u001b"));
+  });
+
   it("rejects an ID listed under two expected verdicts", async () => {
     const dir = await mkdtemp(join(tmpdir(), "silent-handoff-"));
     await writeFile(join(dir, "s.json"), "[]");
