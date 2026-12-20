@@ -5,8 +5,8 @@
  * the field, so an operator can fix the export instead of guessing.
  */
 
-import { open } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { open, realpath } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
 
 import { VERDICTS, type DestinationRecord, type SourceRecord, type Verdict } from "./reconcile.ts";
 
@@ -212,8 +212,32 @@ function parseExpected(raw: unknown, label: string): Map<string, Verdict> {
 }
 
 /**
+ * Resolve a path named inside a scenario and require it to stay within the
+ * scenario's folder, after following symlinks. A scenario from someone else
+ * can then only point at files that ship beside it.
+ */
+async function insideFolder(base: string, target: string, where: string): Promise<string> {
+  const outside = (root: string, p: string) => {
+    const rel = relative(root, p);
+    return rel === "" || rel.startsWith("..") || isAbsolute(rel);
+  };
+  const resolved = resolve(base, target);
+  if (isAbsolute(target) || outside(base, resolved)) {
+    throw new InputError([`${where}: must be a file inside the scenario's folder`]);
+  }
+  try {
+    const [realBase, realTarget] = await Promise.all([realpath(base), realpath(resolved)]);
+    if (outside(realBase, realTarget)) throw new InputError([`${where}: must be a file inside the scenario's folder`]);
+  } catch (error) {
+    if (error instanceof InputError) throw error;
+    // A missing file is reported by the read that follows, with its path.
+  }
+  return resolved;
+}
+
+/**
  * Load a scenario file. Its "source" and "destination" paths are resolved
- * relative to the scenario file itself.
+ * relative to the scenario file and must stay inside its folder.
  */
 export async function loadScenario(scenarioPath: string): Promise<Scenario> {
   const raw = await readJsonFile(scenarioPath);
@@ -231,8 +255,8 @@ export async function loadScenario(scenarioPath: string): Promise<Scenario> {
   if (problems.length > 0) throw new InputError(problems);
 
   const base = dirname(resolve(scenarioPath));
-  const sourcePath = resolve(base, source as string);
-  const destinationPath = resolve(base, destination as string);
+  const sourcePath = await insideFolder(base, source as string, `${label}: source`);
+  const destinationPath = await insideFolder(base, destination as string, `${label}: destination`);
   const scenario: Scenario = {
     name: typeof name === "string" ? name : scenarioPath,
     source: parseSourceRecords(await readJsonFile(sourcePath), sourcePath),

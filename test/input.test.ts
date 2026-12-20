@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -161,6 +161,21 @@ describe("loadScenario", () => {
     await assert.rejects(loadScenario(scenario), /name: must be/);
     await writeFile(scenario, JSON.stringify({ ...base, expected: { clean: ["01\u001b[31m"] } }));
     await assert.rejects(loadScenario(scenario), (error: unknown) => error instanceof InputError && /expected\.clean: IDs must be/.test(error.message) && !error.message.includes("\u001b"));
+  });
+
+  it("keeps scenario inputs inside the scenario's folder", async () => {
+    const outer = await mkdtemp(join(tmpdir(), "silent-handoff-"));
+    const dir = join(outer, "scenario");
+    await mkdir(dir);
+    await writeFile(join(outer, "secret.json"), "[]");
+    await writeFile(join(dir, "d.json"), "[]");
+    await symlink(join(outer, "secret.json"), join(dir, "link.json"));
+    const scenario = join(dir, "scenario.json");
+    const base = { destination: "d.json", asOf: "2026-12-20T10:00:00Z", allowedDelay: "15m" };
+    for (const source of ["../secret.json", join(outer, "secret.json"), "link.json"]) {
+      await writeFile(scenario, JSON.stringify({ ...base, source }));
+      await assert.rejects(loadScenario(scenario), /source: must be a file inside the scenario's folder/, source);
+    }
   });
 
   it("rejects an ID listed under two expected verdicts", async () => {
