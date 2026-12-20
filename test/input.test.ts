@@ -55,6 +55,9 @@ describe("parseTimestamp", () => {
   it("accepts real edge dates, including leap days", () => {
     assert.equal(parseTimestamp("2028-02-29T23:59:59Z", "t"), Date.parse("2028-02-29T23:59:59Z"));
     assert.equal(parseTimestamp("2026-12-31T00:00Z", "t"), Date.parse("2026-12-31T00:00:00Z"));
+    assert.equal(parseTimestamp("0000-02-29T12:00:00Z", "t"), Date.parse("0000-02-29T12:00:00Z"));
+    assert.equal(parseTimestamp("2000-02-29T12:00:00Z", "t"), Date.parse("2000-02-29T12:00:00Z"));
+    assert.throws(() => parseTimestamp("1900-02-29T12:00:00Z", "t"), InputError);
   });
 });
 

@@ -50,7 +50,9 @@ function realCalendarParts(text: string): boolean {
   const hour = Number(text.slice(11, 13));
   const minute = Number(text.slice(14, 16));
   const second = text[16] === ":" ? Number(text.slice(17, 19)) : 0;
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  // Proleptic Gregorian leap rule, computed directly: Date.UTC maps years 0-99 to 1900-1999.
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 0;
   return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth && hour <= 23 && minute <= 59 && second <= 59;
 }
 
