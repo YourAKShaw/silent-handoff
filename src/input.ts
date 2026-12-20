@@ -39,9 +39,21 @@ export function parseDuration(text: string): number {
   return ms;
 }
 
+/** True when the date and time parts name a real moment (no Feb 30, no 24:00). */
+function realCalendarParts(text: string): boolean {
+  const year = Number(text.slice(0, 4));
+  const month = Number(text.slice(5, 7));
+  const day = Number(text.slice(8, 10));
+  const hour = Number(text.slice(11, 13));
+  const minute = Number(text.slice(14, 16));
+  const second = text[16] === ":" ? Number(text.slice(17, 19)) : 0;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth && hour <= 23 && minute <= 59 && second <= 59;
+}
+
 /** Parse an ISO-8601 timestamp that states its time zone. */
 export function parseTimestamp(text: string, where: string): number {
-  const ms = ISO_WITH_ZONE.test(text) ? Date.parse(text) : Number.NaN;
+  const ms = ISO_WITH_ZONE.test(text) && realCalendarParts(text) ? Date.parse(text) : Number.NaN;
   if (Number.isNaN(ms)) {
     throw new InputError([`${where}: "${text}" must be an ISO-8601 time with a zone, like 2026-12-20T10:00:00Z`]);
   }

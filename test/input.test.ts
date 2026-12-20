@@ -45,6 +45,17 @@ describe("parseTimestamp", () => {
     assert.throws(() => parseTimestamp("20/12/2026", "t"), InputError);
     assert.throws(() => parseTimestamp("2026-13-45T99:00:00Z", "t"), InputError);
   });
+
+  it("rejects dates and times that do not exist instead of rolling them over", () => {
+    for (const bad of ["2026-02-30T09:54:00Z", "2027-02-29T00:00:00Z", "2026-04-31T00:00:00Z", "2026-12-20T24:00:00Z", "2026-12-20T10:60:00Z", "2026-12-20T10:00:60Z", "2026-00-10T10:00:00Z"]) {
+      assert.throws(() => parseTimestamp(bad, "t"), InputError, bad);
+    }
+  });
+
+  it("accepts real edge dates, including leap days", () => {
+    assert.equal(parseTimestamp("2028-02-29T23:59:59Z", "t"), Date.parse("2028-02-29T23:59:59Z"));
+    assert.equal(parseTimestamp("2026-12-31T00:00Z", "t"), Date.parse("2026-12-31T00:00:00Z"));
+  });
 });
 
 describe("parseSourceRecords", () => {
