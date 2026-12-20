@@ -1,11 +1,12 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { loadScenario } from "../src/input.ts";
 import { reconcile, sameClassifications } from "../src/reconcile.ts";
 import { mulberry32, parseSeed, shuffled } from "../src/shuffle.ts";
 
-const FIXTURE = new URL("../fixtures/silent-handoff/scenario.json", import.meta.url).pathname;
+const FIXTURE = fileURLToPath(new URL("../fixtures/silent-handoff/scenario.json", import.meta.url));
 
 describe("shuffled", () => {
   it("returns a permutation and leaves the input untouched", () => {

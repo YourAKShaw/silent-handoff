@@ -1,10 +1,11 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { runDemo } from "../src/demo.ts";
 import { loadScenario } from "../src/input.ts";
 
-const FIXTURE = new URL("../fixtures/silent-handoff/scenario.json", import.meta.url).pathname;
+const FIXTURE = fileURLToPath(new URL("../fixtures/silent-handoff/scenario.json", import.meta.url));
 
 describe("runDemo on the silent-handoff fixture", () => {
   it("returns missing 07, duplicate 04, pending 09 and seven clean IDs in both runs", async () => {

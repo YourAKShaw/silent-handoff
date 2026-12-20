@@ -1,12 +1,13 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { runDemo } from "../src/demo.ts";
 import { loadScenario } from "../src/input.ts";
 import { reconcile } from "../src/reconcile.ts";
 import { painter, renderDemo, shouldColor, summarySentence } from "../src/render/terminal.ts";
 
-const FIXTURE = new URL("../fixtures/silent-handoff/scenario.json", import.meta.url).pathname;
+const FIXTURE = fileURLToPath(new URL("../fixtures/silent-handoff/scenario.json", import.meta.url));
 const ESC = "\u001b[";
 
 describe("shouldColor", () => {

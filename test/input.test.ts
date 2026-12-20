@@ -3,6 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import {
   InputError,
@@ -14,7 +15,7 @@ import {
   readJsonFile,
 } from "../src/input.ts";
 
-const FIXTURE = new URL("../fixtures/silent-handoff/scenario.json", import.meta.url).pathname;
+const FIXTURE = fileURLToPath(new URL("../fixtures/silent-handoff/scenario.json", import.meta.url));
 
 describe("parseDuration", () => {
   it("parses each unit", () => {

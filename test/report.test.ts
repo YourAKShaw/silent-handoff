@@ -1,12 +1,13 @@
 import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { runDemo } from "../src/demo.ts";
 import { loadScenario } from "../src/input.ts";
 import { formatReportTime, renderHtml, renderMarkdown, REPORT_SEED } from "../src/render/report.ts";
 
-const FIXTURE = new URL("../fixtures/silent-handoff/scenario.json", import.meta.url).pathname;
+const FIXTURE = fileURLToPath(new URL("../fixtures/silent-handoff/scenario.json", import.meta.url));
 const VERSION = (JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
 describe("formatReportTime", () => {
