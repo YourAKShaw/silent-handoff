@@ -65,4 +65,9 @@ describe("summarySentence", () => {
     const result = reconcile([], [{ id: "x" }, { id: "y" }], { asOfMs, allowedDelayMs: 0 });
     assert.match(summarySentence(result), /2 CRM records with no form submission/);
   });
+
+  it("counts repeated unexpected records, not just distinct IDs", () => {
+    const result = reconcile([], [{ id: "x" }, { id: "x" }], { asOfMs, allowedDelayMs: 0 });
+    assert.match(summarySentence(result), /2 CRM records with no form submission/);
+  });
 });

@@ -166,7 +166,11 @@ export function summarySentence(result: ReconcileResult): string {
       : `${failed} of ${total} leads failed silently (${missing} missing, ${duplicate} duplicated).`,
   ];
   if (pending > 0) parts.push(`${pending} still in flight.`);
-  if (unexpected > 0) parts.push(`${unexpected} CRM record${unexpected === 1 ? "" : "s"} with no form submission.`);
+  if (unexpected > 0) {
+    // Count records, not IDs: one unknown ID written twice is two stray CRM records.
+    const records = result.classifications.filter((c) => c.verdict === "unexpected").reduce((sum, c) => sum + c.destinationCount, 0);
+    parts.push(`${records} CRM record${records === 1 ? "" : "s"} with no form submission.`);
+  }
   return parts.join(" ");
 }
 
