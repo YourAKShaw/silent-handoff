@@ -102,6 +102,13 @@ describe("readJsonFile", () => {
     await assert.rejects(readJsonFile(dir), (error: unknown) => error instanceof InputError && error.message.includes("not a regular file"));
   });
 
+  it("never echoes file contents when JSON is malformed", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "silent-handoff-"));
+    const bad = join(dir, "leak.json");
+    await writeFile(bad, '{ "email": "private@example.com" oops }');
+    await assert.rejects(readJsonFile(bad), (error: unknown) => error instanceof InputError && !error.message.includes("private@example.com") && error.message.endsWith("not valid JSON"));
+  });
+
   it("refuses files over the size limit before parsing", async () => {
     const dir = await mkdtemp(join(tmpdir(), "silent-handoff-"));
     const big = join(dir, "big.json");

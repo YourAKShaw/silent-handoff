@@ -150,13 +150,13 @@ async function readBounded(path: string): Promise<string> {
   }
 }
 
-/** Read and parse a JSON file, reporting parse errors with the path. */
+/** Read and parse a JSON file. Parse errors never echo file contents. */
 export async function readJsonFile(path: string): Promise<unknown> {
   const text = await readBounded(path);
   try {
     return JSON.parse(text) as unknown;
-  } catch (error) {
-    throw new InputError([`${path}: not valid JSON (${(error as Error).message})`]);
+  } catch {
+    throw new InputError([`${path}: not valid JSON`]);
   }
 }
 
